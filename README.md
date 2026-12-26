@@ -8,20 +8,26 @@ Notification delivery needs repeatable subscription handling and visible read st
 
 The SQLite bus records topic subscriptions, publishes messages into user inboxes and marks messages seen on read. A separate in-memory outbox assigns global sequence numbers, fans out to subscribers and counts acknowledged and pending deliveries.
 
+### Subscription fan-out and acknowledgment
+
+The in-memory outbox models sequential message delivery and pending inbox counts; the persistent bus is evaluated separately.
+
 ```mermaid
 flowchart TD
-    A["Users and topic events"]
-    B["Replay persistent publish and read"]
-    C["Simulate ordered delivery outbox"]
-    D["Inbox and acknowledgment report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Initialize subscriptions and outboxes"] --> B{"Next topic event?"}
+    B -->|No| L["Return reads, acknowledged and pending counts"]
+    B -->|Yes| C{"Event type"}
+    C -->|Subscribe| D["Add recipient to topic membership"]
+    D --> B
+    C -->|Publish| E["Increment global message sequence"]
+    E --> F["Enumerate current topic subscribers"]
+    F --> G["Append message to each pending inbox"]
+    G --> B
+    C -->|Read| H["Remove this user's pending inbox"]
+    H --> I["Count delivered messages as acknowledged"]
+    I --> J["Record delivered IDs"]
+    J --> B
 ```
-
-The two branches use the same input. `delivery_outbox.py` contributes its own findings to the report assembled by `notification_replay.py`, so the results can be inspected side by side.
 
 ## Getting started
 
