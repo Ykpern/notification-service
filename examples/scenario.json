@@ -1,0 +1,32 @@
+{
+  "users": [
+    "a",
+    "b"
+  ],
+  "events": [
+    {
+      "type": "subscribe",
+      "user": "a",
+      "topic": "updates"
+    },
+    {
+      "type": "subscribe",
+      "user": "b",
+      "topic": "updates"
+    },
+    {
+      "type": "publish",
+      "topic": "updates",
+      "message": "v1"
+    },
+    {
+      "type": "read",
+      "user": "a"
+    },
+    {
+      "type": "publish",
+      "topic": "updates",
+      "message": "v2"
+    }
+  ]
+}
